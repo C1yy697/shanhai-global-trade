@@ -112,7 +112,7 @@
     ['SERVICE REQUEST / 服务申请', 'Service request'], ['REQUEST DETAILS / 需求详情', 'Request details'],
     ['Service request / 服务申请', 'Service request'], ['Request details / 需求详情', 'Request details'],
     ['选择需要的资料整理、专业转介或试单跟进服务，平台先登记需求，再确认范围与后续材料。', 'Choose document support, specialist referral or trial-order follow-up. The platform records your request and confirms scope and required materials.'],
-    ['山海鲜途·全球通农产品出海智能赋能平台 · V1.5', 'Shanhai Global Trade · Wenzhou Agricultural Export Platform · V1.5'],
+    ['山海鲜途·全球通农产品出海智能赋能平台 · 软件版本 V1.5', 'Shanhai Global Trade · Wenzhou Agricultural Export Platform · Software Version V1.5'],
     ['打开或关闭 AI 智能助手', 'Open or close the AI assistant'], ['提交服务需求 ↗', 'Submit service request ↗'],
     ['用于后续沟通', 'For follow-up communication'], ['例如：文成粉丝出口新加坡，需要英文标签和检测资料整理', 'Example: Wencheng vermicelli for Singapore, with English labels and testing documents to organize'],
     ['温州特色农产品出海智能赋能平台', 'Wenzhou agricultural export enablement platform'],
