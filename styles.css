@@ -282,3 +282,17 @@ th, td { font-size: 14px; line-height: 1.5; vertical-align: middle; }
 td small, th small, .cell-secondary, .table-meta, .source-note, .field-label, .page-subtitle, .panel-heading p, .detail-grid span, .linked-records article span, .linked-records article small, .rule-result small, .rule-line small, .timeline-body small, .timeline-body p { font-size: 12px; line-height: 1.5; }
 .page-heading > div h1 { font-size: 24px; }
 .panel-heading h2 { font-size: 16px; }
+
+/* V1.5 repair 20261210-r1: constrain the actual image used in workspace.html. */
+.brand { min-width: 0; overflow: hidden; }
+.workspace-brand-logo { display: block; width: 190px; max-width: 100%; height: auto; object-fit: contain; }
+.platform-return { display: block; margin: 0 10px 18px; color: var(--green-dark); font-size: 13px; text-decoration: none; }
+.detail-grid strong { overflow-wrap: anywhere; }
+.heading-actions { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .page-heading { align-items: flex-start; flex-direction: column; }
+  .heading-actions { width: 100%; }
+  .app-footer { flex-wrap: wrap; }
+  .demo-disclaimer { margin-left: 0; }
+  .form-page-panel { padding: 14px; }
+}

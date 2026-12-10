@@ -22,6 +22,13 @@
     batches: () => read().batches,
     getBatch: id => read().batches.find(batch => batch.id === id),
     saveBatches: mergeBatches,
+    replaceBatches: batches => write({ batches: (batches || []).filter(batch => batch?.id) }),
+    productCode(id) {
+      const value = String(id || '').trim();
+      if (!value) return '';
+      if (value.startsWith('WZ-PR-')) return value;
+      return ({ yb: 'WZ-PR-YM-001', tea: 'WZ-PR-TEA-002', nori: 'WZ-PR-NT-003' })[value] || `WZ-PR-${value.toUpperCase()}`;
+    },
     link(record) {
       const current = read();
       const links = current.links.filter(item => item.id !== record.id);

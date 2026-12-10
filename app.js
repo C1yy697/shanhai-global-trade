@@ -64,7 +64,7 @@
     const isLegacyBayberryDemo = item.id === 'WZ-YM-26018' && ['温州杨梅', '文成杨梅'].includes(item.product);
     return {
       id: String(item.id || '').trim(),
-      productId: productIds[item.productId] || String(item.productId || (String(item.id || '').startsWith('WZ-YM-') ? 'WZ-PR-YM-001' : '')).trim(),
+      productId: window.ShanhaiBridge?.productCode(item.productId) || String(item.productId || '').trim(),
       requestId: String(item.requestId || (item.id === 'WZ-YM-26018' ? 'r1' : '')).trim(),
       product: isLegacyBayberryDemo ? '文成杨梅' : String(item.product || '').trim(),
       category: item.category || '果蔬',
@@ -111,7 +111,7 @@
     state.version = STORAGE_VERSION;
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
-      window.ShanhaiBridge?.saveBatches(state.batches);
+      window.ShanhaiBridge?.replaceBatches(state.batches);
     } catch (_) {
       toast('当前浏览器无法保存本地数据，请导出 JSON 备份');
     }
@@ -211,13 +211,18 @@
     return items.slice(0, 4).map(({ batch, rule }, i) => `<div class="attention-item"><span class="attention-marker ${rule.state === 'miss' ? 'red' : i === 0 ? '' : 'blue'}"></span><div><strong>${esc(rule.name)}待核验</strong><small>${esc(batch.id)} · ${esc(batch.product)} · ${esc(rule.detail)}</small></div><span class="attention-date">${esc(batch.target)}</span></div>`).join('');
   }
 
-  function batchesPage() {
+  function filteredBatches() {
     let items = [...state.batches];
     if (batchFilter !== '全部状态') items = items.filter(b => b.status === batchFilter);
     if (marketFilter) items = items.filter(b => b.target === marketFilter);
     if (searchTerm) items = items.filter(b => [b.id, b.product, b.category, b.origin, b.target].some(x => String(x).toLowerCase().includes(searchTerm.toLowerCase())));
     items.sort((a, b) => b.created.localeCompare(a.created));
-    return `${pageHeading('产品批次', '集中维护农产品出口批次、目标市场和随附资料。', '<button class="button" data-action="export-csv">⇩ 导出 CSV</button><button class="button primary" data-action="new-batch">＋ 新建批次</button>')}
+    return items;
+  }
+
+  function batchesPage() {
+    const items = filteredBatches();
+    return `${pageHeading('产品批次', '集中维护农产品出口批次、目标市场和随附资料。', '<button class="button" data-action="export-csv">导出当前筛选 CSV</button><button class="button primary" data-action="new-batch">＋ 新建批次</button>')}
       <div class="toolbar"><label class="search-control"><span>⌕</span><input id="batch-search" value="${esc(searchTerm)}" placeholder="搜索编号、产品、产地"></label><select id="batch-filter" class="control select-control"><option>全部状态</option>${['准备出运','待补材料','合规复核中','已归档'].map(s => `<option ${batchFilter === s ? 'selected' : ''}>${s}</option>`).join('')}</select><select id="market-filter" class="control select-control"><option value="">全部市场</option>${['日本','欧盟','东南亚'].map(s => `<option value="${s}" ${marketFilter === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
       <section class="panel table-panel">${tableMarkup(items)}<div class="table-meta"><span>共 ${items.length} 个批次</span><span>数据保存在当前浏览器</span></div></section>`;
   }
@@ -287,7 +292,7 @@
   function batchFormPage(editing = false) {
     const params = new URLSearchParams(window.location.hash.split('?')[1] || '');
     const productIds = { yb: 'WZ-PR-YM-001', tea: 'WZ-PR-TEA-002', nori: 'WZ-PR-NT-003' };
-    const current = editing ? getBatch(selectedBatchId) : { id: '', product: params.get('productName') || '', productId: productIds[params.get('productId')] || params.get('productId') || '', requestId: params.get('requestId') || '', category: '果蔬', origin: '', target: '日本', quantity: '', docs: {} };
+    const current = editing ? getBatch(selectedBatchId) : { id: '', product: params.get('productName') || '', productId: window.ShanhaiBridge?.productCode(params.get('productId')) || '', requestId: params.get('requestId') || '', category: ['果蔬','水产','加工食品','畜禽产品'].includes(params.get('category')) ? params.get('category') : '果蔬', origin: params.get('origin') || '', target: ['日本','欧盟','东南亚'].includes(params.get('market')) ? params.get('market') : '日本', quantity: '', docs: {} };
     if (!current) return `<div class="empty-state"><strong>未找到批次</strong><button class="button" data-page="batches">返回产品批次</button></div>`;
     return `${pageHeading(editing ? '维护出口批次' : '新建出口批次', '登记产品基础信息、目标市场和随附资料状态。', '<button class="button" data-page="batches">返回产品批次</button>')}
       <section class="panel form-page-panel"><div class="panel-heading"><div><h2>批次基础信息</h2><p>保存后将返回产品批次列表，并可继续进入合规校验和追溯查询。</p></div><span class="status info">本地演示数据</span></div><form id="batch-page-form"><div class="form-row"><div class="field"><label class="field-label" for="batch-page-id">批次编号</label><input id="batch-page-id" name="id" required value="${esc(current.id)}" placeholder="例如 WZ-YM-26019" ${editing ? 'readonly' : ''}></div><div class="field"><label class="field-label" for="batch-page-product">产品名称</label><input id="batch-page-product" name="product" required value="${esc(current.product)}" placeholder="例如 温州杨梅"></div></div><div class="form-row"><div class="field"><label class="field-label" for="batch-page-category">产品类别</label><select id="batch-page-category" name="category"><option ${current.category === '果蔬' ? 'selected' : ''}>果蔬</option><option ${current.category === '水产' ? 'selected' : ''}>水产</option><option ${current.category === '加工食品' ? 'selected' : ''}>加工食品</option><option ${current.category === '畜禽产品' ? 'selected' : ''}>畜禽产品</option></select></div><div class="field"><label class="field-label" for="batch-page-market">目标市场</label><select id="batch-page-market" name="target">${['日本','欧盟','东南亚'].map(m => `<option ${current.target === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div></div><div class="form-row"><div class="field"><label class="field-label" for="batch-page-origin">产地</label><input id="batch-page-origin" name="origin" required value="${esc(current.origin)}" placeholder="县区 / 基地"></div><div class="field"><label class="field-label" for="batch-page-quantity">批次数量</label><input id="batch-page-quantity" name="quantity" required value="${esc(current.quantity)}" placeholder="数量及单位"></div></div><div class="field"><span class="field-label">已归档资料</span><div class="form-row batch-docs">${[['testReport','检测报告'],['originCert','原产地证明'],['marketLabel','市场标签资料'],['qualityCert','认证资料'],['coldChain','冷链记录']].map(([key, label]) => `<label><input type="checkbox" name="doc-${key}" ${current.docs?.[key] ? 'checked' : ''}>${label}</label>`).join('')}</div></div><div class="form-page-actions"><button type="button" class="button" data-page="batches">取消返回</button><button class="button primary" type="submit">${editing ? '保存批次修改' : '创建批次'} ↗</button></div></form></section>`;
@@ -313,7 +318,7 @@
       const params = new URLSearchParams(window.location.hash.split('?')[1] || '');
       const current = currentPage === 'batch-edit' ? (getBatch(selectedBatchId) || {}) : {};
       for (const [name, value] of [['productId', current.productId || params.get('productId') || ''], ['requestId', current.requestId || params.get('requestId') || '']]) {
-        const input = document.createElement('input'); input.type = 'hidden'; input.name = name; input.value = name === 'productId' ? ({ yb: 'WZ-PR-YM-001', tea: 'WZ-PR-TEA-002', nori: 'WZ-PR-NT-003' }[value] || value) : value; batchForm.append(input);
+        const input = document.createElement('input'); input.type = 'hidden'; input.name = name; input.value = name === 'productId' ? (window.ShanhaiBridge?.productCode(value) || '') : value; batchForm.append(input);
       }
     }
     updateBatchCount();
@@ -352,7 +357,7 @@
   }
 
   function exportCsv() {
-    const rows = [['批次编号','产品','类别','产地','目标市场','数量','创建日期','状态','已登记资料'], ...state.batches.map(b => [b.id,b.product,b.category,b.origin,b.target,b.quantity,b.created,b.status,`${Object.values(b.docs || {}).filter(Boolean).length}/${Object.keys(b.docs || {}).length}`])];
+    const rows = [['批次编号','产品','类别','产地','目标市场','数量','创建日期','状态','已登记资料'], ...(currentPage === 'batches' ? filteredBatches() : state.batches).map(b => [b.id,b.product,b.category,b.origin,b.target,b.quantity,b.created,b.status,`${Object.values(b.docs || {}).filter(Boolean).length}/${Object.keys(b.docs || {}).length}`])];
     const csv = '\ufeff' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
     download(csv, '山海鲜途_批次清单.csv', 'text/csv;charset=utf-8');
   }
@@ -401,7 +406,7 @@
   });
 
   document.addEventListener('submit', event => {
-    if (event.target.id !== 'batch-page-form') return;
+    if (!(event.target instanceof HTMLFormElement) || event.target.getAttribute('id') !== 'batch-page-form') return;
     event.preventDefault();
     const form = new FormData(event.target);
     const editing = currentPage === 'batch-edit';
@@ -472,7 +477,8 @@
   window.addEventListener('storage', event => {
     if (event.key === window.ShanhaiBridge?.key) {
       const batches = window.ShanhaiBridge.batches();
-      state.batches = [...new Map([...state.batches, ...batches].map(batch => [batch.id, batch])).values()];
+      state.batches = batches.map(normalizeBatch);
+      if (!getBatch(selectedBatchId)) selectedBatchId = state.batches[0]?.id || '';
       state.version = STORAGE_VERSION;
       try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
       render();

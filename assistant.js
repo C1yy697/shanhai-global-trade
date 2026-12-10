@@ -70,7 +70,7 @@
     const content = document.createElement('div');
     content.className = 'agent-message-content';
     const label = document.createElement('small');
-    label.textContent = message.role === 'user' ? '你 · 刚刚' : '海禾 · AI 辅助';
+    label.textContent = message.role === 'user' ? '你 · 刚刚' : '海禾 · 规则演示';
     const bubble = document.createElement('div');
     bubble.className = 'agent-bubble';
     const paragraph = document.createElement('p');
