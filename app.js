@@ -283,7 +283,7 @@
   function settingsPage() {
     const bytes = new Blob([JSON.stringify(state)]).size;
     return `${pageHeading('数据与设置', '查看本地演示空间的数据保存方式及申报前注意事项。', '<button class="button" data-action="export-backup">⇩ 导出 JSON 备份</button>')}
-      <section class="settings-grid"><article class="panel"><h2>本地数据</h2><p>批次和规则配置保存在当前浏览器的 localStorage 中，不会上传到服务器。不同浏览器或设备之间不会自动同步。</p><div class="source-note">当前记录：${state.batches.length} 个批次 · 数据体积约 ${Math.ceil(bytes / 1024)} KB</div><div style="margin-top:13px;display:flex;gap:8px"><button class="button" data-action="import-backup">导入 JSON</button><button class="button danger" data-action="clear-data">恢复演示数据</button><input type="file" id="import-file" accept="application/json" hidden></div></article>
+      <section class="settings-grid"><article class="panel"><h2>本地数据</h2><p>JSON 备份包含批次、事件、规则、采购需求和供应响应。导入将替换这些记录。询价、对话及其他前台数据不在备份内。文件可能包含联系方式，请妥善保存。</p><div class="source-note">当前记录：${state.batches.length} 个批次 · 数据体积约 ${Math.ceil(bytes / 1024)} KB</div><div style="margin-top:13px;display:flex;gap:8px"><button class="button" data-action="import-backup">导入 JSON</button><button class="button danger" data-action="clear-data">恢复演示数据</button><input type="file" id="import-file" accept="application/json" hidden></div></article>
       <article class="panel"><h2>软件版本</h2><p><strong>山海鲜途·全球通农产品出海智能赋能平台 V${APP_VERSION}</strong><br>浏览器端单机演示版，采用 HTML、CSS 与原生 JavaScript 编写。适用于流程演示和源码审阅。</p><div class="source-note">本版本没有服务端账号体系、云端数据库、真实外贸接口或区块链存证。正式业务上线前需要安全、数据合规及规则内容评审。</div></article>
       <article class="panel"><h2>著作权登记准备</h2><p>登记申请材料应与实际完成的软件版本一致。源码、说明书、版本信息、开发完成日期、权利人及开发者信息须依据真实情况确认；平台不预设权利人或开发者姓名。</p><button class="button" data-action="show-help">查看准备事项</button></article>
       <article class="panel"><h2>演示规则声明</h2><p>目标市场规则为演示数据，用于展示规则启停和批次资料检查。它们没有经过官方法规数据库校验，不应据此判断真实出口合规性。</p></article></section>`;
@@ -292,7 +292,7 @@
   function batchFormPage(editing = false) {
     const params = new URLSearchParams(window.location.hash.split('?')[1] || '');
     const productIds = { yb: 'WZ-PR-YM-001', tea: 'WZ-PR-TEA-002', nori: 'WZ-PR-NT-003' };
-    const current = editing ? getBatch(selectedBatchId) : { id: '', product: params.get('productName') || '', productId: window.ShanhaiBridge?.productCode(params.get('productId')) || '', requestId: params.get('requestId') || '', category: ['果蔬','水产','加工食品','畜禽产品'].includes(params.get('category')) ? params.get('category') : '果蔬', origin: params.get('origin') || '', target: ['日本','欧盟','东南亚'].includes(params.get('market')) ? params.get('market') : '日本', quantity: '', docs: {} };
+    const current = editing ? getBatch(selectedBatchId) : { id: '', product: params.get('productName') || '', productId: window.ShanhaiBridge?.productCode(params.get('productId')) || '', requestId: params.get('requestId') || '', category: ['果蔬','水产','加工食品','畜禽产品'].includes(params.get('category')) ? params.get('category') : '果蔬', origin: params.get('origin') === '文成' ? '温州市文成县' : params.get('origin') || '', target: ['日本','欧盟','东南亚'].includes(params.get('market')) ? params.get('market') : '日本', quantity: '', docs: {} };
     if (!current) return `<div class="empty-state"><strong>未找到批次</strong><button class="button" data-page="batches">返回产品批次</button></div>`;
     return `${pageHeading(editing ? '维护出口批次' : '新建出口批次', '登记产品基础信息、目标市场和随附资料状态。', '<button class="button" data-page="batches">返回产品批次</button>')}
       <section class="panel form-page-panel"><div class="panel-heading"><div><h2>批次基础信息</h2><p>保存后将返回产品批次列表，并可继续进入合规校验和追溯查询。</p></div><span class="status info">本地演示数据</span></div><form id="batch-page-form"><div class="form-row"><div class="field"><label class="field-label" for="batch-page-id">批次编号</label><input id="batch-page-id" name="id" required value="${esc(current.id)}" placeholder="例如 WZ-YM-26019" ${editing ? 'readonly' : ''}></div><div class="field"><label class="field-label" for="batch-page-product">产品名称</label><input id="batch-page-product" name="product" required value="${esc(current.product)}" placeholder="例如 温州杨梅"></div></div><div class="form-row"><div class="field"><label class="field-label" for="batch-page-category">产品类别</label><select id="batch-page-category" name="category"><option ${current.category === '果蔬' ? 'selected' : ''}>果蔬</option><option ${current.category === '水产' ? 'selected' : ''}>水产</option><option ${current.category === '加工食品' ? 'selected' : ''}>加工食品</option><option ${current.category === '畜禽产品' ? 'selected' : ''}>畜禽产品</option></select></div><div class="field"><label class="field-label" for="batch-page-market">目标市场</label><select id="batch-page-market" name="target">${['日本','欧盟','东南亚'].map(m => `<option ${current.target === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div></div><div class="form-row"><div class="field"><label class="field-label" for="batch-page-origin">产地</label><input id="batch-page-origin" name="origin" required value="${esc(current.origin)}" placeholder="县区 / 基地"></div><div class="field"><label class="field-label" for="batch-page-quantity">批次数量</label><input id="batch-page-quantity" name="quantity" required value="${esc(current.quantity)}" placeholder="数量及单位"></div></div><div class="field"><span class="field-label">已归档资料</span><div class="form-row batch-docs">${[['testReport','检测报告'],['originCert','原产地证明'],['marketLabel','市场标签资料'],['qualityCert','认证资料'],['coldChain','冷链记录']].map(([key, label]) => `<label><input type="checkbox" name="doc-${key}" ${current.docs?.[key] ? 'checked' : ''}>${label}</label>`).join('')}</div></div><div class="form-page-actions"><button type="button" class="button" data-page="batches">取消返回</button><button class="button primary" type="submit">${editing ? '保存批次修改' : '创建批次'} ↗</button></div></form></section>`;
@@ -368,7 +368,11 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function exportBackup() { download(JSON.stringify(state, null, 2), '山海鲜途_数据备份.json', 'application/json'); toast('数据备份已导出'); }
+  const marketKey = 'shanhai-market-v1';
+  function exportBackup() {
+    const market = JSON.parse(localStorage.getItem(marketKey) || '{}');
+    const procurement = { purchaseRequests: market.purchaseRequests || [], requestResponses: market.requestResponses || [] };
+    download(JSON.stringify({ ...state, procurement }, null, 2), '山海鲜途_数据备份.json', 'application/json'); toast('数据备份已导出'); }
 
   function showHelp() {
     document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true"><div class="modal-header"><div><h2>平台说明</h2><p>山海鲜途·全球通农产品出海智能赋能平台 V${APP_VERSION}</p></div><button class="icon-button" data-action="close-modal" aria-label="关闭">×</button></div><div class="modal-body"><p style="font-size:11px;line-height:1.8;color:#59665f">本软件演示农产品出口批次管理、资料清单校验、市场规则启停及追溯事件记录。演示数据保存在当前浏览器，不会发送至服务器。</p><div class="source-note">页面内市场规则均为示例内容，不构成对真实出口合规要求的判断。本版本没有连接海关、跨境电商、物流、区块链或官方检测系统。</div><p style="font-size:10px;color:#7b8780;margin:13px 0 0">登记申请前请确认软件版本、著作权人、开发者、完成日期和源程序材料与实际情况一致。</p></div></section></div>`;
@@ -388,7 +392,7 @@
     else if (action === 'toggle-rule') { state.enabledRules[id] = state.enabledRules[id] === false; saveState(); render(); toast('规则状态已更新'); }
     else if (action === 'reset-rules') { state.enabledRules = { ...seed.enabledRules }; saveState(); render(); toast('规则已恢复为演示默认值'); }
     else if (action === 'show-help' || action === 'help-button') showHelp();
-    else if (action === 'clear-data') { state = clone(seed); saveState(); render(); toast('已恢复演示数据'); }
+    else if (action === 'clear-data') { if (!confirm('恢复演示数据将覆盖工作台全部批次、事件和规则。确认继续？')) return; state = clone(seed); saveState(); render(); toast('已恢复演示数据'); }
     else if (action === 'import-backup') document.getElementById('import-file').click();
     else if (action === 'close-backdrop' && target.classList.contains('modal-backdrop')) document.getElementById('modal-root').innerHTML = '';
   }
@@ -436,8 +440,34 @@
           const imported = JSON.parse(reader.result);
           if (![1, STORAGE_VERSION].includes(imported?.version) || !Array.isArray(imported.batches)) throw new Error('文件格式不匹配');
           if (imported.batches.length > 5000) throw new Error('批次数量超过 5000 条限制');
-          state = normalizeState(imported);
-          saveState(); render(); toast('数据备份已导入');
+          const next = normalizeState(imported);
+          const records = imported.procurement;
+          const previous = localStorage.getItem(marketKey);
+          const market = JSON.parse(previous || '{}');
+          const bridge = window.ShanhaiBridge;
+          const links = bridge.read().links;
+          let updatedLinks = links;
+          if (records !== undefined) {
+            const { purchaseRequests, requestResponses } = records || {};
+            for (const list of [purchaseRequests, requestResponses]) {
+              if (!Array.isArray(list) || list.length > 10000 || list.some(r => !r || typeof r.id !== 'string' || !r.id || Object.values(r).some(v => v !== null && typeof v === 'object'))) throw Error('采购记录格式错误');
+            }
+            if (purchaseRequests.some(r => typeof r.title !== 'string' || typeof r.category !== 'string') || requestResponses.some(r => typeof r.requestId !== 'string')) throw Error('需求或响应字段缺失');
+            Object.assign(market, { purchaseRequests, requestResponses });
+            updatedLinks = [...requestResponses.map(r => ({...r, type:'response'})), ...links.filter(r => r.type !== 'response')];
+          }
+          if (!confirm(records ? '将替换批次、事件、规则、采购需求及供应响应，继续导入？' : '旧备份仅替换批次、事件和规则，继续导入？')) return;
+          const writes = [[STORE_KEY, next], [bridge.key, {...bridge.read(), batches:next.batches, links:updatedLinks}]];
+          if (records) writes.push([marketKey, market]);
+          const rollback = writes.map(([key]) => [key, localStorage.getItem(key)]);
+          try { for (const [key,value] of writes) localStorage.setItem(key, JSON.stringify(value)); }
+          catch (error) {
+            for (const [key] of writes) localStorage.removeItem(key);
+            for (const [key,value] of rollback) if (value !== null) localStorage.setItem(key,value);
+            throw error;
+          }
+          state = next;
+          updateBatchCount(); render(); toast('数据备份已导入');
         } catch (err) { toast(`导入失败：${err.message}`); }
         event.target.value = '';
       };
